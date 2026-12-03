@@ -57,6 +57,33 @@ public abstract class GuardedTest extends TestCase {
 		this.inError = false;
 	}
 
+	/**
+	 * JUnit 3 does not call {@link #tearDown()} if {@link #setUp()} throws. Subclasses usually call super.setUp() first
+	 * and then do their own setup; if that fails, the test Log bound by {@link #setUp()} would remain in the
+	 * {@link Context} of this thread and leak into all following tests. Undo it here in that case.
+	 */
+	@Override
+	public void runBare() throws Throwable { // NOPMD junit
+		try {
+			super.runBare();
+		} finally {
+			if (this.testWarden != null) {
+				// tearDown() did not run (or did not get far enough): release what setUp() bound
+				releaseTestContext();
+				this.bufferLog.flush();
+				this.inError = false;
+				this.bufferLog = null;
+			}
+		}
+	}
+
+	private void releaseTestContext() {
+		this.testWarden.finish();
+		Context.setFromNowOn(this.previousLog, getScope());
+		this.testWarden = null;
+		this.previousLog = null;
+	}
+
 	@Override
 	protected void runTest() throws Throwable { // NOPMD junit
 		if (this.testWarden == null) {
@@ -117,8 +144,7 @@ public abstract class GuardedTest extends TestCase {
 		if (this.testWarden == null) {
 			throw new IllegalStateException("tearDown() called without setUp(), did you override without calling super?");
 		}
-		this.testWarden.finish();
-		Context.setFromNowOn(this.previousLog, getScope());
+		releaseTestContext();
 		if (this.inError) {
 			this.bufferLog.flush();
 		} else {
@@ -137,9 +163,7 @@ public abstract class GuardedTest extends TestCase {
 
 		Guarded.assertAndCorrectRemainingContext(this.originalContext);
 
-		this.testWarden = null;
 		this.inError = false;
-		this.previousLog = null;
 		this.bufferLog = null;
 	}
 
