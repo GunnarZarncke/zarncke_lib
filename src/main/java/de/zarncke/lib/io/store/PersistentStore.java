@@ -14,6 +14,7 @@ import java.nio.MappedByteBuffer;
 import java.nio.channels.FileChannel;
 
 import de.zarncke.lib.err.CantHappenException;
+import de.zarncke.lib.util.ObjectTool;
 
 // TODO this store works but is incomplete in so far as it only always appends new objects without ever discarding old ones.
 public class PersistentStore implements Closeable
@@ -119,10 +120,11 @@ public class PersistentStore implements Closeable
 
     private Serializable deserializeObject(final byte[] bytes)
     {
+        ObjectTool.checkDeserializeSize(bytes.length);
         ByteArrayInputStream bais = new ByteArrayInputStream(bytes);
         try
         {
-            ObjectInputStream ois = new ObjectInputStream(bais);
+            ObjectInputStream ois = ObjectTool.createRestrictedObjectInputStream(bais);
             return (Serializable) ois.readObject();
         }
         catch ( ClassNotFoundException e )

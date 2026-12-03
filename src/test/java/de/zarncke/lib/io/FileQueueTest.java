@@ -171,8 +171,9 @@ public class FileQueueTest {
 			producer.interrupt();
 			consumer.interrupt();
 			Thread.sleep(100);
-			producer.stop(new RuntimeException("stopped"));
-			consumer.stop(new RuntimeException("stopped"));
+			// Thread.stop() is no longer supported by the JDK; rely on the interrupts above
+			producer.join(1000);
+			consumer.join(1000);
 			Thread.sleep(100);
 			throw e;
 		}

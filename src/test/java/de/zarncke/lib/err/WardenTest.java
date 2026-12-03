@@ -7,7 +7,7 @@ import java.util.List;
 import junit.framework.Assert;
 
 import org.junit.Test;
-import org.mockito.Matchers;
+import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 
 import de.zarncke.lib.block.ABlock;
@@ -174,7 +174,7 @@ public class WardenTest {
 			}
 		}, null, uncaughtHandler)), Default.of(cl, Log.class));
 
-		Mockito.verify(uncaughtHandler).uncaughtException(Matchers.any(Thread.class), Matchers.eq(expectedException));
+		Mockito.verify(uncaughtHandler).uncaughtException(ArgumentMatchers.any(Thread.class), ArgumentMatchers.eq(expectedException));
 
 		// only the latter should be reported
 		Assert.assertEquals(1, cl.getCaught().size());
